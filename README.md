@@ -1,9 +1,11 @@
 # ame-airpods
 
+Read AirPods head gestures and battery level over Bluetooth as JSON lines.
+
 AirPods の頭の動き・電池を Bluetooth(AAP)で読む小さなコマンド(Linux)。
 
-[ame-shell](https://github.com/TatsuyaM2667/ame-shell)(Wayland のデスクトップシェル)の一部を、単独で使えるように切り出したものです。
-ame-shell は画面の要らない仕事を、1 つのことをして標準入出力でやりとりする小さなコマンドに分けています。これはその 1 つです。
+- 動くところ: Linux(glibc / musl)
+- 1 つのことだけをして、標準入出力でやりとりします(Unix の考え方)。どのデスクトップ・スクリプト・バーからも使えます。[SeoritsuOS](https://github.com/TatsuyaM2667/SeoritsuOS)(旧名 ame-shell)から切り出したもので、SeoritsuOS は要りません。
 
 ## 使い方
 
@@ -23,18 +25,42 @@ head は AirPods が外れても探し直してつなぎ直す。SIGTERM / SIGIN
 パケットの読み方と動きの見つけ方は src/lib/aap.zig。ame-shell の AirPods 操作と接続のカードもこれを使う。
 ```
 
-## ビルド
+## 入れ方
+
+Arch Linux(AUR):
 
 ```sh
-zig build -Doptimize=ReleaseSafe   # zig-out/bin/ame-airpods(Zig 0.13、libc だけ)
-zig build test
+yay -S ame-airpods-git
 ```
 
-実行に要るもの: `bluetoothctl`
+ほかの OS(ソースから):
+
+```sh
+git clone https://github.com/TatsuyaM2667/ame-airpods.git && cd ame-airpods
+zig build -Doptimize=ReleaseSafe   # zig-out/bin/ame-airpods
+zig build test
+zig build -Doptimize=ReleaseSafe --prefix ~/.local   # ~/.local/bin に入れる
+```
+
+- 作るのに要るもの: Zig 0.13
+- 実行に要るもの: `bluetoothctl`(BlueZ)
+
+## 部品として組み込む
+
+コマンドとして呼ぶほかに、Zig 0.13 のプロジェクトの依存に入れて、一緒に作れます。
+
+```sh
+zig fetch --save git+https://github.com/TatsuyaM2667/ame-airpods
+```
+
+```zig
+const dep = b.dependency("ame-airpods", .{ .target = target, .optimize = optimize });
+b.installArtifact(dep.artifact("ame-airpods")); // コマンドを自分のものと一緒に入れる
+exe.root_module.addImport("ame-airpods", dep.module("ame-airpods")); // 中の部品(aap)を @import("ame-airpods") で使う
+```
 
 ## このリポジトリについて
 
-正本は ame-shell の `src/cmd/ame-airpods.zig` です。このリポジトリは `scripts/split-repos.sh` が生成して同期しています。
-直したいところがあれば ame-shell の方へお願いします。
+正本は SeoritsuOS の `src/cmd/ame-airpods.zig` です。このリポジトリは `scripts/split-repos.sh` が生成して同期しています。直したいところがあれば SeoritsuOS の方へお願いします。
 
-ライセンス: GPL-3.0(ame-shell と同じ)
+ライセンス: GPL-3.0(SeoritsuOS と同じ)
