@@ -56,7 +56,7 @@ zig fetch --save git+https://github.com/TatsuyaM2667/ame-airpods
 ```zig
 const dep = b.dependency("ame-airpods", .{ .target = target, .optimize = optimize });
 b.installArtifact(dep.artifact("ame-airpods")); // コマンドを自分のものと一緒に入れる
-exe.root_module.addImport("ame-airpods", dep.module("ame-airpods")); // 中の部品(aap)を @import("ame-airpods") で使う
+exe.root_module.addImport("ame-airpods", dep.module("ame-airpods")); // 中の部品(aap・run)を @import("ame-airpods") で使う
 ```
 
 ## このリポジトリについて
